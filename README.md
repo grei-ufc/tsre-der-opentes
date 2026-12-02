@@ -17,14 +17,16 @@ flowchart LR
     O -- tensões --> C[collector<br/>contêiner collector] --> R[(result_*.csv)]
 ```
 
-- **Antes da co-simulação:** `gen_ieee13_market.py` monta o caso a partir do
-  circuito oficial, e `sensitivity.py` mede, por perturbação no próprio OpenDSS,
-  quanto a tensão de cada barra ou fase muda com 1 kW injetado em cada ponto.
-- **Durante a co-simulação:** o adaptador expõe o circuito ao Mosaik. A cada
-  15 minutos recebe a potência de cada carga e porta de armazenamento e as
-  derivações do regulador, resolve o fluxo e devolve as tensões.
-- **Na saída:** o coletor grava um CSV por passada. A fase que a barra não tem
-  fica `NaN`, porque `0.0` é medição válida (tensão crítica) para a ARGOS do TSDQ.
+Antes da co-simulação, o `gen_ieee13_market.py` monta o caso a partir do
+circuito oficial, e o `sensitivity.py` mede, por perturbação no próprio OpenDSS,
+quanto a tensão de cada barra ou fase varia com 1 kW injetado em cada ponto.
+
+Durante a co-simulação, o adaptador expõe o circuito ao Mosaik. A cada 15
+minutos ele recebe a potência de cada carga e de cada porta de armazenamento e
+as derivações do regulador, resolve o fluxo de potência e devolve as tensões.
+
+Na saída, o coletor grava um CSV por passada. A fase que a barra não tem fica
+`NaN`, porque `0.0` é medição válida (tensão crítica) para a ARGOS do TSDQ.
 
 ## O que há aqui
 
@@ -37,18 +39,18 @@ src/simulators/
   pv_creator.py          curvas de irradiância e temperatura dos cinco PV
   pv_validator.py        conferências das curvas e da ligação dos PV
 data/
-  13Bus/                 o caso: circuito, perfis, alocação, posições de rádio, matrizes
+  13Bus/                 o caso (circuito, perfis, alocação, posições dos agentes, matrizes)
   InfoPV/                estações solares (BR-PVGen) que alimentam o pv_creator
 dockerfile, requirements.txt   a imagem opentes/grid
 pyproject.toml, uv.lock        o mesmo pacote, para uso local com uv
 ```
 
-Os arquivos de `data/13Bus/` que **não** são gerados: o circuito oficial
-(`IEEE13Nodeckt*.dss`, `IEEELineCodes.dss`, `LoadShape.dss`), as curvas de PV
-(`ieee13_*_5min.*`, saídas do `pv_creator`) e o preço spot (`spot_price.csv`).
-O resto sai do `gen_ieee13_market.py` e do `sensitivity.py`. As matrizes
-`sensitivity_*.npz` e as topologias `tisch_links_wisun_*.csv` ficam fora do git,
-e o `run.sh` da co-simulação as regenera quando faltam.
+Em `data/13Bus/`, apenas o circuito oficial (`IEEE13Nodeckt*.dss`,
+`IEEELineCodes.dss`, `LoadShape.dss`), as curvas de PV (`ieee13_*_5min.*`,
+saídas do `pv_creator`) e o preço spot (`spot_price.csv`) não são gerados. O
+restante sai do `gen_ieee13_market.py` e do `sensitivity.py`. As matrizes
+`sensitivity_*.npz` ficam fora do git, e o `run.sh` da co-simulação as regenera
+quando faltam.
 
 ## Decisões do caso
 
@@ -65,9 +67,9 @@ e o `run.sh` da co-simulação as regenera quando faltam.
 
 ## Rodar
 
-Dentro da co-simulação, pelo `run.sh` da raiz: `./run.sh market` sobe os
-contêineres `grid` e `collector`, e `./run.sh caso` regenera o caso e as
-matrizes. Para rodar uma ferramenta isolada:
+Na co-simulação, o `./run.sh market` da raiz sobe os contêineres `grid` e
+`collector`, e o `./run.sh caso` regenera o caso e as matrizes, mas cada
+ferramenta também pode ser executada isolada, como nos comandos abaixo.
 
 ```bash
 docker compose build grid
@@ -82,9 +84,9 @@ docker compose run --rm --no-deps -e GRID_DIR=/app/data/13Bus grid \
 docker compose run --rm --no-deps grid python src/simulators/pv_creator.py
 ```
 
-Os simuladores `--remote` aceitam **uma única** conexão Mosaik e encerram depois
-dela: não sonde as portas com TCP. O OpenDSS da imagem só carrega rodando como
-root no contêiner.
+Os simuladores `--remote` aceitam uma única conexão Mosaik e encerram depois
+dela, e por isso as portas não devem ser sondadas por TCP. O OpenDSS da imagem
+só carrega com o contêiner rodando como root.
 
 ## Autoria
 

@@ -429,15 +429,14 @@ def escrever_pool(carga, pv):
 
 
 # ---------------------------------------------------------------------------
-# Posicoes de radio para o servidor 6TiSCH
+# Posicoes de radio para a rede de comunicacao
 # ---------------------------------------------------------------------------
 # Para a IEEE 13 nao existe topologia de radio publicada, entao as POSICOES dos
-# agentes sao construidas aqui. Os ENLACES nao: o servidor 6TiSCH
-# (`temp/comm-opentes/Tisch.cc`) sorteia o sombreamento de Pister-Hack de cada par
-# com o gerador do OMNeT++, aplica o limiar de PER e grava o resultado em
-# `tisch_links.csv`, que e o levantamento da rede de fato simulada (e o que a
-# figura de PER le). Uma estimativa feita aqui, com outro gerador, divergiria
-# dela.
+# agentes sao construidas aqui. Os ENLACES nao: a rede de comunicacao do TSCC
+# (`cosim/radio.py` do tscc-com-opentes) sorteia o sombreamento de Pister-Hack
+# de cada par, aplica o limiar de PER e grava o resultado em `tscc_links.csv`,
+# que e o levantamento da rede de fato simulada (e o que a figura de PER le).
+# Uma estimativa feita aqui, com outro gerador, divergiria dela.
 #
 # As coordenadas do `IEEE13Node_BusXY.csv` sao de desenho, nao de escala: entre
 # 650 e 632 sao 100 unidades para 2000 pes, e entre 632 e 645 sao 100 unidades
@@ -526,8 +525,8 @@ def main():
     print(f"liquida  de {liquida.min():7.1f} a {liquida.max():7.1f} kW")
     print(f"armazenamento  rede {sum(ARMAZ_REDE.values()):.0f} kW   "
           f"prosumidor {sum(ARMAZ_PROSUMIDOR.values()):.0f} kW")
-    print(f"radio 6TiSCH: {n_radio} posicoes em nodes_xy.csv (os enlaces sao "
-          f"sorteados pelo servidor, que grava tisch_links.csv)")
+    print(f"rede de comunicacao: {n_radio} posicoes em nodes_xy.csv (os enlaces sao "
+          f"sorteados pela rede do TSCC, que grava tscc_links.csv)")
 
 
 if __name__ == "__main__":
